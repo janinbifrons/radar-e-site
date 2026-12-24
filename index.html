@@ -105,6 +105,14 @@
     button{padding:14px 20px}
   }
   @media (prefers-reduced-motion:reduce){.pip{animation:none}}
+
+  /* profile entry (artists, organizers, venues, festivals) */
+  .profile-cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:11px 16px;border:1px solid var(--fg);
+       color:var(--fg);text-decoration:none;font-size:15px;transition:background .15s}
+  .profile-cta::before{content:"";width:6px;height:12px;background:var(--blue-hi)}
+  .profile-cta:hover{background:var(--blue)}
+  .profile-cta:hover::before{background:var(--fg)}
+  .profile-cta[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -130,6 +138,7 @@
         </form>
         <p class="status" role="status" aria-live="polite"></p>
         <p class="privacy">we store your email and nothing else.</p>
+        <a class="profile-cta" id="profile-cta" href="#" hidden>Artist, organizer or venue? Add your profile →</a>
 
         <p class="scroll">↓</p>
       </div>
@@ -214,7 +223,7 @@
   </main>
 
   <footer>
-    <span>radar-e © 2026</span>
+    <span>radar-e © 2026 · <a href="/privacy">privacy</a></span>
     <a href="https://www.instagram.com/radar_e.xyz/" target="_blank" rel="noopener">instagram @radar_e.xyz ↗</a>
   </footer>
 </div>
@@ -264,6 +273,16 @@ document.querySelectorAll("form.wl").forEach(form => {
     }
   });
 });
+</script>
+<script>
+/* profile form: Google Apps Script web app URL (ends in /exec).
+   the "add your profile" link stays hidden while this is empty. */
+const PROFILE_FORM_URL = "";
+if (PROFILE_FORM_URL) {
+  const cta = document.getElementById("profile-cta");
+  cta.href = PROFILE_FORM_URL;
+  cta.hidden = false;
+}
 </script>
 </body>
 </html>
