@@ -382,16 +382,22 @@ function mailHtml_(inner) {
 // ── helpers ─────────────────────────────────────────────
 
 function config_() {
-  const props = PropertiesService.getScriptProperties();
-  const sheetId = props.getProperty("SHEET_ID");
-  const folderId = props.getProperty("FOLDER_ID");
-  const contactEmail = props.getProperty("CONTACT_EMAIL");
-  if (!sheetId || !folderId || !contactEmail) {
-    throw new Error("Set SHEET_ID, FOLDER_ID and CONTACT_EMAIL in Project Settings > Script properties.");
+  // read all properties and ignore stray spaces or lower case in the names
+  const raw = PropertiesService.getScriptProperties().getProperties();
+  const props = {};
+  Object.keys(raw).forEach(k => { props[k.trim().toUpperCase()] = String(raw[k]).trim(); });
+
+  const missing = ["SHEET_ID", "FOLDER_ID", "CONTACT_EMAIL"].filter(k => !props[k]);
+  if (missing.length) {
+    throw new Error("Missing script properties: " + missing.join(", ") +
+      ". Found: " + (Object.keys(raw).map(k => JSON.stringify(k)).join(", ") || "none") +
+      ". Add them in Project Settings > Script properties and click \"Save script properties\".");
   }
   return {
-    sheetId, folderId, contactEmail,
-    privacyUrl: props.getProperty("PRIVACY_URL") || "https://radar-e.xyz/privacy"
+    sheetId: props.SHEET_ID,
+    folderId: props.FOLDER_ID,
+    contactEmail: props.CONTACT_EMAIL,
+    privacyUrl: props.PRIVACY_URL || "https://radar-e.xyz/privacy"
   };
 }
 
