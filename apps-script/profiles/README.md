@@ -30,7 +30,7 @@ Nothing gets published from here. Every row starts as `pending`.
 
    Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
 7. **Test it** in a private browser window where you're not signed in. Send a test profile with one photo, then check the `Profiles` tab, the Drive folder and the confirmation email. Delete the test row and folder afterwards.
-8. **Plug the URL into the site.** In `index.html`, set `const PROFILE_FORM_URL = "…/exec";` near the bottom. The "Artist, organizer or venue? Add your profile →" link stays hidden until this is set. Fill in the placeholders in `privacy.html`, then commit and push.
+8. **Plug the URL into the site.** In `profile.html` (repo root), set `const PROFILE_FORM_URL = "…/exec";`. The "Are you an artist, organizer or venue? Add your profile →" links under both waitlist forms point to `radar-e.xyz/profile`, which forwards to the form. Until the URL is set, that page says "Profiles open soon" and points back to the waitlist. `radar-e.xyz/profile` is also the link to share with artists and venues. Fill in the placeholders in `privacy.html`, then commit and push.
 
 ### Updating the code later
 

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radar-e — add your profile</title>
+<meta name="description" content="Artists, organizers, venues and festivals: add your profile to radar-e before launch.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Crect x='14.5' y='3' width='3' height='8' fill='%230000a3'/%3E%3Cpath d='M4 14h24v15h-3V17h-7.5v9h-3v-9H7v12H4z' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+  /* profile form: Google Apps Script web app URL (ends in /exec).
+     radar-e.xyz/profile sends people there. while empty, this page says the form opens soon. */
+  const PROFILE_FORM_URL = "";
+  if (PROFILE_FORM_URL) location.replace(PROFILE_FORM_URL);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap">
+<style>
+  html{color-scheme:dark;background:#000}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#000;color:#fff;font-family:"Archivo",Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;
+       min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;-webkit-font-smoothing:antialiased}
+  h1{font-size:clamp(30px,6vw,44px);font-weight:600;font-stretch:78%;letter-spacing:-.02em;line-height:1.1;margin-bottom:14px}
+  p{color:#9a9a9a;max-width:30em;margin:0 auto 12px}
+  a{color:#fff;text-underline-offset:3px}
+  .btn{display:inline-block;margin-top:18px;background:#fff;color:#000;text-decoration:none;font-weight:600;padding:14px 24px}
+  .btn:hover{background:#0000a3;color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="h">Taking you to the profile form…</h1>
+  <p id="p">If nothing happens, <a id="go" href="/">open the form here</a>.</p>
+</main>
+<script>
+  if (PROFILE_FORM_URL) {
+    document.getElementById("go").href = PROFILE_FORM_URL;
+  } else {
+    document.getElementById("h").textContent = "Profiles open soon.";
+    document.getElementById("p").innerHTML =
+      'Artists, organizers, venues and festivals will be able to add their profile here before launch. ' +
+      'Until then, join the waitlist and we\'ll let you know.<br><a class="btn" href="/">Join the waitlist</a>';
+  }
+</script>
+</body>
+</html>
