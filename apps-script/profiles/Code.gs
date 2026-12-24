@@ -1,7 +1,8 @@
 /**
  * radar-e profile submissions: a standalone Google Apps Script web app.
  *
- * Artists, organizers, venues and festivals fill in form.html. Photos go to a
+ * Artists, organizers, venues and festivals fill in the form on radar-e.xyz/profile
+ * (profile.html in the site repo), which posts here. Photos go to a
  * Drive folder (one subfolder per submission), one row goes to the "Profiles"
  * tab of the waitlist spreadsheet with status = pending, and the submitter gets
  * a confirmation email. Nothing is published from here.
@@ -47,12 +48,15 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // ── web app ─────────────────────────────────────────────
 
-function doGet() {
-  const token = Utilities.getUuid();
-  CacheService.getScriptCache().put("t:" + token, String(Date.now()), TOKEN_TTL_SECONDS);
+/**
+ * GET /exec              → the form page (fallback; radar-e.xyz/profile is the main form)
+ * GET /exec?action=token → {"token": "..."} for the form on radar-e.xyz
+ */
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === "token") return json_({ token: newToken_() });
 
   const t = HtmlService.createTemplateFromFile("form");
-  t.token = token;
+  t.token = newToken_();
   t.privacyUrl = config_().privacyUrl;
   t.contactEmail = config_().contactEmail;
   t.roles = ROLES;
@@ -67,7 +71,32 @@ function doGet() {
 }
 
 /**
- * Called from form.html with google.script.run.
+ * POST /exec from the form on radar-e.xyz/profile. The body is the same JSON
+ * object that form.html passes to submitProfile(), sent as text/plain so the
+ * browser needs no CORS preflight. Replies with submitProfile()'s result.
+ */
+function doPost(e) {
+  let p;
+  try {
+    p = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return json_({ ok: false, error: "The form data couldn't be read. Please try again." });
+  }
+  return json_(submitProfile(p));
+}
+
+function newToken_() {
+  const token = Utilities.getUuid();
+  CacheService.getScriptCache().put("t:" + token, String(Date.now()), TOKEN_TTL_SECONDS);
+  return token;
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Called from form.html with google.script.run, and from doPost().
  * Returns { ok: true, id } or { ok: false, error } — never throws to the page.
  */
 function submitProfile(p) {

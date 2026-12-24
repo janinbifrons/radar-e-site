@@ -7,41 +7,353 @@
 <meta name="description" content="Artists, organizers, venues and festivals: add your profile to radar-e before launch.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Crect x='14.5' y='3' width='3' height='8' fill='%230000a3'/%3E%3Cpath d='M4 14h24v15h-3V17h-7.5v9h-3v-9H7v12H4z' fill='%23fff'/%3E%3C/svg%3E">
-<script>
-  /* profile form: Google Apps Script web app URL (ends in /exec).
-     radar-e.xyz/profile sends people there. while empty, this page says the form opens soon. */
-  const PROFILE_FORM_URL = "https://script.google.com/macros/s/AKfycbyIiJj92igUXRJC3juw8fl5U9fFmT3LtX9GVlzFfOv7oYxHc7OsIxwycrvQLJy6p5sV/exec";
-  if (PROFILE_FORM_URL) location.replace(PROFILE_FORM_URL);
-</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap">
 <style>
-  html{color-scheme:dark;background:#000}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#000;color:#fff;font-family:"Archivo",Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;
-       min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;-webkit-font-smoothing:antialiased}
-  h1{font-size:clamp(30px,6vw,44px);font-weight:600;font-stretch:78%;letter-spacing:-.02em;line-height:1.1;margin-bottom:14px}
-  p{color:#9a9a9a;max-width:30em;margin:0 auto 12px}
-  a{color:#fff;text-underline-offset:3px}
-  .btn{display:inline-block;margin-top:18px;background:#fff;color:#000;text-decoration:none;font-weight:600;padding:14px 24px}
-  .btn:hover{background:#0000a3;color:#fff}
+  :root{
+    --bg:#000; --fg:#fff; --dim:#8a8a8a; --blue:#0000a3; --blue-hi:#2a2aff; --err:#ff6b6b;
+    --sans:"Archivo",Helvetica,Arial,sans-serif;
+    --dh:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 8px,#fff 8px 9px,transparent 9px 11px);
+    --dv:repeating-linear-gradient(180deg,#fff 0 6px,transparent 6px 8px,#fff 8px 9px,transparent 9px 11px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{background:var(--bg);color:var(--fg);color-scheme:dark;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--sans);font-size:17px;line-height:1.5;padding:0 22px}
+  a{color:inherit}
+  .wrap{max-width:680px;margin:0 auto;padding:34px 0 70px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--dim);margin-bottom:44px}
+  .top a{text-decoration:none} .top a:hover{color:var(--fg)}
+  h1{font-size:clamp(32px,6vw,46px);font-weight:600;font-stretch:78%;letter-spacing:-.02em;line-height:1.08}
+  .lead{color:var(--dim);margin-top:14px;max-width:34em}
+
+  fieldset{border:0;padding:30px 0 6px;margin-top:34px;background:var(--dh) top/100% 1px no-repeat}
+  legend{float:left;width:100%;font-size:14px;font-weight:500;color:var(--dim);margin-bottom:20px;display:flex;gap:12px;align-items:center}
+  legend::before{content:"";width:4px;height:12px;background:var(--blue-hi)}
+  legend+*{clear:both}
+
+  .f{margin-bottom:20px}
+  label.l{display:block;font-size:15px;margin-bottom:6px}
+  label.l small{color:var(--dim);font-size:13px;margin-left:6px}
+  input[type=text],input[type=email],input[type=url],textarea{
+    width:100%;background:transparent;color:var(--fg);border:0;outline:0;font:inherit;font-size:16px;padding:12px 14px;
+    background:var(--dh) top/100% 1px no-repeat,var(--dh) bottom/100% 1px no-repeat,var(--dv) left/1px 100% no-repeat,var(--dv) right/1px 100% no-repeat}
+  input:focus,textarea:focus{outline:1px solid #fff;outline-offset:-1px}
+  textarea{min-height:150px;resize:vertical}
+  ::placeholder{color:#5c5c5c}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .count{font-size:13px;color:var(--dim);text-align:right;margin-top:4px}
+  .count.over{color:var(--err)}
+
+  .roles{display:flex;flex-wrap:wrap;gap:10px}
+  .roles input{position:absolute;opacity:0;pointer-events:none}
+  .roles label{cursor:pointer;padding:10px 16px;font-size:15px;
+    background:var(--dh) top/100% 1px no-repeat,var(--dh) bottom/100% 1px no-repeat,var(--dv) left/1px 100% no-repeat,var(--dv) right/1px 100% no-repeat}
+  .roles input:checked+label{background:var(--fg);color:var(--bg)}
+  .roles input:focus-visible+label{outline:2px solid var(--blue-hi);outline-offset:2px}
+
+  .photo{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start;padding:16px 0;background:var(--dh) bottom/100% 1px no-repeat}
+  .photo:first-of-type{padding-top:0}
+  .photo:last-of-type{background:none;padding-bottom:0}
+  .thumb{width:96px;height:96px;display:grid;place-items:center;font-size:13px;color:var(--dim);cursor:pointer;overflow:hidden;
+    background:var(--dh) top/100% 1px no-repeat,var(--dh) bottom/100% 1px no-repeat,var(--dv) left/1px 100% no-repeat,var(--dv) right/1px 100% no-repeat}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+  .photo .meta{font-size:13px;color:var(--dim);margin-bottom:8px;display:flex;gap:14px;flex-wrap:wrap}
+  .photo .meta button{background:none;border:0;color:var(--fg);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+  .photo .credit{display:none}
+  .photo.has .credit{display:block}
+  .hint{font-size:14px;color:var(--dim);margin-bottom:14px}
+
+  .check{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;margin-bottom:16px;font-size:15.5px;cursor:pointer}
+  .check input{appearance:none;width:20px;height:20px;margin-top:2px;cursor:pointer;
+    background:var(--dh) top/100% 1px no-repeat,var(--dh) bottom/100% 1px no-repeat,var(--dv) left/1px 100% no-repeat,var(--dv) right/1px 100% no-repeat}
+  .check input:checked{background:var(--blue);box-shadow:inset 0 0 0 4px var(--bg)}
+  .check input:focus-visible{outline:2px solid var(--blue-hi);outline-offset:2px}
+
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .submit{margin-top:26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  button.go{background:var(--fg);color:var(--bg);border:0;font-family:var(--sans);font-weight:600;font-size:16px;padding:15px 28px;cursor:pointer}
+  button.go:hover{background:var(--blue);color:#fff}
+  button.go:disabled{opacity:.5;cursor:wait}
+  .status{font-size:15px;color:var(--dim)}
+  .status.err{color:var(--err)}
+  .small{font-size:14px;color:#6a6a6a;margin-top:18px}
+
+  .done{display:none}
+  .done h1{margin-bottom:16px}
+  .done p{color:var(--dim);margin-bottom:12px;max-width:34em}
+  .done b{color:var(--fg);font-weight:500}
+  .sent .form{display:none} .sent .done{display:block}
+
+  @media (max-width:560px){
+    body{font-size:16px;padding:0 16px}
+    .row2{grid-template-columns:1fr;gap:0}
+    .photo{grid-template-columns:76px 1fr}
+    .thumb{width:76px;height:76px}
+    button.go{width:100%}
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1 id="h">Taking you to the profile form…</h1>
-  <p id="p">If nothing happens, <a id="go" href="/">open the form here</a>.</p>
-</main>
+<div class="wrap" id="wrap">
+  <div class="top"><a href="/">radar-e.xyz</a><span>profiles · pre-launch</span></div>
+
+  <div class="form">
+    <h1>Add your profile.</h1>
+    <p class="lead">For artists, organizers, venues and festivals. We review every profile, and nothing goes public until you've seen a preview and approved it.</p>
+
+    <form id="f" novalidate>
+      <label class="hp" aria-hidden="true">leave empty<input type="text" name="website_confirm" tabindex="-1" autocomplete="off"></label>
+
+      <fieldset>
+        <legend>who you are</legend>
+        <div class="f">
+          <span class="l" style="display:block;font-size:15px;margin-bottom:8px">I'm adding a profile for</span>
+          <div class="roles" role="radiogroup" aria-label="role">
+            
+              <input type="radio" name="role" id="role-artist" value="artist" required>
+              <label for="role-artist">artist</label>
+            
+              <input type="radio" name="role" id="role-organizer" value="organizer" required>
+              <label for="role-organizer">organizer</label>
+            
+              <input type="radio" name="role" id="role-venue" value="venue" required>
+              <label for="role-venue">venue</label>
+            
+              <input type="radio" name="role" id="role-festival" value="festival" required>
+              <label for="role-festival">festival</label>
+            
+          </div>
+        </div>
+        <div class="f">
+          <label class="l" for="name">Name <small>artist name, or the name of the organization, venue or festival</small></label>
+          <input type="text" id="name" name="name" maxlength="120" required autocomplete="organization">
+        </div>
+        <div class="row2">
+          <div class="f"><label class="l" for="city">City</label><input type="text" id="city" name="city" maxlength="80" required autocomplete="address-level2"></div>
+          <div class="f"><label class="l" for="country">Country</label><input type="text" id="country" name="country" maxlength="80" required autocomplete="country-name"></div>
+        </div>
+        <div class="row2">
+          <div class="f"><label class="l" for="site">Website <small>optional</small></label><input type="url" id="site" name="site" maxlength="300" placeholder="https://" autocomplete="url"></div>
+          <div class="f"><label class="l" for="instagram">Instagram <small>optional</small></label><input type="text" id="instagram" name="instagram" maxlength="120" placeholder="@username" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        </div>
+        <div class="f">
+          <label class="l" for="bio">Short bio</label>
+          <textarea id="bio" name="bio" maxlength="600" required placeholder="What you do, in a few sentences."></textarea>
+          <div class="count" id="count">0 / 600</div>
+        </div>
+        <div class="f">
+          <label class="l" for="email">Contact email <small>never public, only for reviewing your profile</small></label>
+          <input type="email" id="email" name="email" maxlength="254" required autocomplete="email">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>photos</legend>
+        <p class="hint">Up to 3 photos, JPG, PNG or WebP, max 4 MB each. Please credit the photographer for each one.</p>
+        <div id="photos">
+          
+          <div class="photo" data-n="1">
+            <label class="thumb" for="file-1">+ add</label>
+            <div>
+              <input type="file" id="file-1" accept="image/jpeg,image/png,image/webp" aria-label="photo 1">
+              <div class="meta"><span class="fname">Photo 1 · optional</span></div>
+              <div class="credit">
+                <label class="l" for="credit-1">Photographer credit</label>
+                <input type="text" id="credit-1" maxlength="120" placeholder="photo: name">
+              </div>
+            </div>
+          </div>
+          
+          <div class="photo" data-n="2">
+            <label class="thumb" for="file-2">+ add</label>
+            <div>
+              <input type="file" id="file-2" accept="image/jpeg,image/png,image/webp" aria-label="photo 2">
+              <div class="meta"><span class="fname">Photo 2 · optional</span></div>
+              <div class="credit">
+                <label class="l" for="credit-2">Photographer credit</label>
+                <input type="text" id="credit-2" maxlength="120" placeholder="photo: name">
+              </div>
+            </div>
+          </div>
+          
+          <div class="photo" data-n="3">
+            <label class="thumb" for="file-3">+ add</label>
+            <div>
+              <input type="file" id="file-3" accept="image/jpeg,image/png,image/webp" aria-label="photo 3">
+              <div class="meta"><span class="fname">Photo 3 · optional</span></div>
+              <div class="credit">
+                <label class="l" for="credit-3">Photographer credit</label>
+                <input type="text" id="credit-3" maxlength="120" placeholder="photo: name">
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>confirm</legend>
+        <label class="check"><input type="checkbox" id="consent_identity" required><span>I am this artist, or I'm authorized to represent this organization.</span></label>
+        <label class="check"><input type="checkbox" id="consent_photos" required><span>I have the rights to these photos and allow radar-e to publish them with credit.</span></label>
+        <label class="check"><input type="checkbox" id="consent_privacy" required><span>I've read and agree to the <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>.</span></label>
+      </fieldset>
+
+      <div class="submit">
+        <button class="go" type="submit" id="go">Send profile</button>
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+      </div>
+      <p class="small">You can ask us to edit or delete your profile at any time: info@radar-e.xyz</p>
+    </form>
+  </div>
+
+  <div class="done" aria-live="polite">
+    <h1>Thanks, we got it.</h1>
+    <p>Your reference is <b id="ref"></b>. We've sent a confirmation to <b id="sentTo"></b>.</p>
+    <p>We review every profile by hand. Before anything goes public, you'll get a preview by email to approve or change.</p>
+    <p>To edit or delete your profile at any time, write to <b>info@radar-e.xyz</b>.</p>
+    <p style="margin-top:28px"><a href="/">Back to radar-e.xyz</a></p>
+  </div>
+</div>
+
 <script>
-  if (PROFILE_FORM_URL) {
-    document.getElementById("go").href = PROFILE_FORM_URL;
-  } else {
-    document.getElementById("h").textContent = "Profiles open soon.";
-    document.getElementById("p").innerHTML =
-      'Artists, organizers, venues and festivals will be able to add their profile here before launch. ' +
-      'Until then, join the waitlist and we\'ll let you know.<br><a class="btn" href="/">Join the waitlist</a>';
+{
+  /* the profile form's Google Apps Script web app URL (ends in /exec).
+     the form runs here on radar-e.xyz and sends its data there in the background,
+     so visitors never see a Google page or a sign-in prompt. */
+  const PROFILE_FORM_URL = "https://script.google.com/macros/s/AKfycbzEFVmxUy4WgemW1tc5CsHxeCvjPH_CO8hGQE3ZX7F03nazy6hamGw9v4ZZWJnQVTQ/exec";
+
+  // one-time token from the script, fetched when the page opens
+  let token = null;
+  const getToken = () => fetch(PROFILE_FORM_URL + "?action=token")
+    .then(r => r.json()).then(d => (token = d.token)).catch(() => null);
+  if (PROFILE_FORM_URL) getToken();
+  const MAX_BYTES = 4 * 1024 * 1024;
+  const BIO_MAX = 600;
+  const TYPES = ["image/jpeg", "image/png", "image/webp"];
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  const $ = id => document.getElementById(id);
+  const form = $("f"), go = $("go"), status = $("status");
+  const photos = {}; // n -> { type, data, name, size }
+
+  const say = (msg, err) => { status.textContent = msg; status.className = "status" + (err ? " err" : ""); };
+
+  // bio counter
+  const bio = $("bio"), count = $("count");
+  const updCount = () => { const n = bio.value.length; count.textContent = n + " / " + BIO_MAX; count.classList.toggle("over", n > BIO_MAX); };
+  bio.addEventListener("input", updCount);
+
+  // photos
+  document.querySelectorAll(".photo").forEach(box => {
+    const n = box.dataset.n;
+    const input = $("file-" + n), thumb = box.querySelector(".thumb"), fname = box.querySelector(".fname");
+
+    const reset = () => {
+      delete photos[n];
+      input.value = "";
+      box.classList.remove("has");
+      thumb.textContent = "+ add";
+      fname.textContent = "Photo " + n + " · optional";
+    };
+
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (TYPES.indexOf(file.type) < 0) { reset(); say("Photo " + n + ": only JPG, PNG or WebP.", true); return; }
+      if (file.size > MAX_BYTES) { reset(); say("Photo " + n + " is " + (file.size / 1048576).toFixed(1) + " MB. The limit is " + (MAX_BYTES / 1048576) + " MB.", true); return; }
+      say("");
+      const reader = new FileReader();
+      reader.onload = () => {
+        const url = String(reader.result);
+        photos[n] = { type: file.type, data: url.slice(url.indexOf(",") + 1), name: file.name, size: file.size };
+        const img = new Image(); img.alt = ""; img.src = url;
+        thumb.textContent = ""; thumb.appendChild(img);
+        box.classList.add("has");
+        fname.textContent = "";
+        const nm = document.createElement("span"); nm.textContent = file.name + " · " + (file.size / 1048576).toFixed(1) + " MB";
+        const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "remove"; rm.addEventListener("click", reset);
+        fname.append(nm, " ", rm);
+      };
+      reader.onerror = () => { reset(); say("Photo " + n + " couldn't be read.", true); };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const role = (form.querySelector("input[name=role]:checked") || {}).value;
+    const val = id => $(id).value.trim();
+    const fail = (msg, el) => { say(msg, true); if (el) el.focus(); };
+
+    if (!role) return fail("Please choose a role.");
+    if (!val("name")) return fail("Please enter a name.", $("name"));
+    if (!val("city")) return fail("Please enter a city.", $("city"));
+    if (!val("country")) return fail("Please enter a country.", $("country"));
+    if (!val("bio")) return fail("Please write a short bio.", bio);
+    if (bio.value.length > BIO_MAX) return fail("The bio can be up to " + BIO_MAX + " characters.", bio);
+    if (!EMAIL_RE.test(val("email"))) return fail("Please enter a valid contact email.", $("email"));
+
+    const list = [];
+    for (const n of Object.keys(photos).sort()) {
+      const credit = $("credit-" + n).value.trim();
+      if (!credit) return fail("Photo " + n + ": please add a photographer credit.", $("credit-" + n));
+      list.push({ type: photos[n].type, data: photos[n].data, credit });
+    }
+    if (!$("consent_identity").checked || !$("consent_photos").checked || !$("consent_privacy").checked) {
+      return fail("Please tick all three boxes.");
+    }
+
+    const payload = {
+      token: null,
+      website_confirm: form.website_confirm.value,
+      role, name: val("name"), city: val("city"), country: val("country"),
+      site: val("site"), instagram: val("instagram"), bio: bio.value, email: val("email"),
+      photos: list,
+      consent_identity: true, consent_photos: true, consent_privacy: true
+    };
+
+    go.disabled = true;
+    say(list.length ? "Uploading " + list.length + " photo" + (list.length > 1 ? "s" : "") + "…" : "Sending…");
+
+    send(payload);
+  });
+
+  async function send(payload) {
+    const done = res => {
+      go.disabled = false;
+      if (res && res.ok) {
+        $("ref").textContent = res.id;
+        $("sentTo").textContent = payload.email;
+        $("wrap").classList.add("sent");
+        window.scrollTo(0, 0);
+      } else {
+        say((res && res.error) || "Something went wrong. Please try again.", true);
+      }
+    };
+    if (!PROFILE_FORM_URL) { go.disabled = false; say("The form isn't connected yet. Please try again later.", true); return; }
+    try {
+      if (!token) await getToken();
+      payload.token = token;
+      token = null; // a token works once; fetch a new one for a retry
+      // text/plain keeps this a "simple" request, so Apps Script needs no CORS preflight
+      const r = await fetch(PROFILE_FORM_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const res = await r.json();
+      if (!(res && res.ok)) getToken();
+      done(res);
+    } catch (err) {
+      getToken();
+      go.disabled = false;
+      say("Couldn't send. Check your connection and try again. Very large photos can also cause this.", true);
+    }
   }
+
+}
 </script>
 </body>
 </html>

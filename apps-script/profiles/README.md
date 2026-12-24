@@ -3,7 +3,8 @@
 A Google Apps Script web app where artists, organizers, venues and festivals send in their profile and photos before launch. It's a **separate** Apps Script project from the waitlist (`apps-script.gs` in the repo root), so the waitlist and its URL stay exactly as they are.
 
 - `Code.gs`: server side. It serves the form, checks the submission, saves photos to Drive, writes a row to the `Profiles` tab and sends the confirmation email. It also holds `sendPreviewEmails()` for the review step.
-- `form.html`: the form page, styled like radar-e.xyz. The CSS is inside the file.
+- `form.html`: a fallback copy of the form, served by the script itself at the `/exec` URL.
+- The main form is **`profile.html` in the repo root** (radar-e.xyz/profile). It runs on your site and sends the data to the script in the background, like the waitlist does, so visitors never see a Google page, a sign-in prompt or the multiple-accounts error. If you change fields or wording, change both `profile.html` and `form.html`.
 
 Nothing gets published from here. Every row starts as `pending`.
 
@@ -30,7 +31,7 @@ Nothing gets published from here. Every row starts as `pending`.
 
    Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
 7. **Test it** in a private browser window where you're not signed in. Send a test profile with one photo, then check the `Profiles` tab, the Drive folder and the confirmation email. Delete the test row and folder afterwards.
-8. **Plug the URL into the site.** In `profile.html` (repo root), set `const PROFILE_FORM_URL = "…/exec";`. The "Are you an artist, organizer or venue? Add your profile →" links under both waitlist forms point to `radar-e.xyz/profile`, which forwards to the form. Until the URL is set, that page says "Profiles open soon" and points back to the waitlist. `radar-e.xyz/profile` is also the link to share with artists and venues. Fill in the placeholders in `privacy.html`, then commit and push.
+8. **Plug the URL into the site.** In `profile.html` (repo root), set `const PROFILE_FORM_URL = "…/exec";`. The "Are you an artist, organizer or venue? Add your profile →" links under both waitlist forms point to `radar-e.xyz/profile`, which is the form itself. `radar-e.xyz/profile` is also the link to share with artists and venues. Fill in the placeholders in `privacy.html`, then commit and push.
 
 ### Updating the code later
 
@@ -55,4 +56,4 @@ Paste the new code, then go to **Deploy › Manage deployments › ✎ (edit) �
 
 - Emails come from the Google account that owns the script, with the sender name "radar-e". Replies go to `CONTACT_EMAIL`.
 - A free Google account can send about 100 emails a day through Apps Script. That's plenty for now.
-- Google shows a small grey bar above the form ("This application was created by a Google Apps Script user"). That can't be removed on a free account.
+- The fallback form at the `/exec` URL shows Google's grey bar and can ask for a sign-in in some in-app browsers. The form on radar-e.xyz/profile has neither problem.
